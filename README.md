@@ -1,2 +1,29 @@
 # coding_assistant_framework_skill
-A framework for providing information and instructions to a model on his to use a programming language or use a new version of a language.
+
+A framework and copyable templates for building an evidence-based coding-assistant skill for a specific programming language, platform, or application version. It treats platform knowledge as maintained, versioned evidence rather than model memory, and defines the requirements a skill must meet to produce correct, reviewable, and honestly validated work.
+
+## Contents
+
+- [`Coding_Assistant_Skill_Framework_Template.md`](Coding_Assistant_Skill_Framework_Template.md) — the full framework:
+  - Design rules (evidence before recall, explicit currentness, routing, pinned stacks, negative tests, independent review).
+  - Evidence model with provenance labels and a shared source index.
+  - Required package structure: minimum core (instruction file, README, references, examples, retrieval tool) and validated-release additions (manifest, schemas, validation harness, golden fixtures, workflow guides, review artifacts, release record, changelog).
+  - Instruction-file requirements: exact host filename, size budget, reference routing map, non-negotiable guardrails, evidence-first workflow, and truthful validation language.
+  - An eight-phase development workflow with stop gates, from scope contract through independent review and maintenance.
+  - Copyable templates: skill instruction file, `manifest.json`, API/example evidence records.
+  - A release audit checklist.
+
+## Reference implementations
+
+The framework is derived from three working skills; each demonstrates a different maturity level:
+
+- [Godot_AI_Coder_Reference](https://github.com/KupipiKuki/Godot_AI_Coder_Reference) — routing map, non-negotiable version rules, and deprecated-to-replacement anti-hallucination mappings for Godot 4.7.
+- [milsoft_windmil_lua_coding_assist](https://github.com/KupipiKuki/milsoft_windmil_lua_coding_assist) — minimum core package with a zero-dependency retrieval tool, domain invariants, and honest export-vs-import evidence labels for Milsoft WindMil Lua.
+- [OpenDSS_AltDSS_Coding_Assist](https://github.com/KupipiKuki/OpenDSS_AltDSS_Coding_Assist) — full validated-release path: pinned dependency manifest, schema-per-catalog harness, golden fixtures with tamper tests, independent QA/QC and owner acceptance, and a five-section release record.
+
+## How to use
+
+1. Copy `Coding_Assistant_Skill_Framework_Template.md` into your project.
+2. Complete Phase 0 (scope contract) and gather the framework inputs, including the host’s instruction-file name and size limits.
+3. Build the minimum core package first; add the manifest, schemas, harness, and independent review before claiming validated status.
+4. Replace every bracketed placeholder, then run the release audit checklist before publishing.
