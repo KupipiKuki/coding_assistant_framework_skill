@@ -16,7 +16,7 @@ A skill built with this framework should help an assistant:
 
 This is a framework and copyable template. Replace every bracketed placeholder before publishing a skill.
 
-The requirements below are derived from three working reference implementations (see [Reference implementations](#reference-implementations) at the end): `Godot_AI_Coder_Reference`, `milsoft_windmil_lua_coding_assist`, and `OpenDSS_AltDSS_Coding_Assist`. Comparing those working skills against earlier drafts of this framework showed that a skill fails in practice when it lacks a reference routing map, non-negotiable guardrails, a pinned dependency manifest, machine-readable schemas with a runnable validation harness, independent review, or an honest release record. Those requirements are now explicit below.
+The requirements below were cross-checked against three working reference implementations (see [Reference implementations](#reference-implementations) at the end): `Godot_AI_Coder_Reference`, `milsoft_windmil_lua_coding_assist`, and `OpenDSS_AltDSS_Coding_Assist`. They make explicit the routing, guardrail, manifest, validation, review, and release artifacts demonstrated by those skills; they are requirements for this framework, not claims that every reference implementation already satisfies every one.
 
 ## Design rules
 
@@ -68,7 +68,7 @@ When sources conflict, prefer the source that applies to the exact target versio
 
 Additional evidence-model requirements drawn from the reference implementations:
 
-- **Shared source index.** Keep one source index (for example `references/sources.json`) that every catalog and example resolves its `source_ids` against, instead of duplicating citations per record.
+- **Shared source index.** When records use shared `source_ids`, keep one source index (for example `references/sources.json`) that every catalog and example resolves those ids against, instead of duplicating citations per record.
 - **Target support flag.** Mark properties excluded from the pinned target with `supported_in_target: false` so the assistant never generates calls for them.
 - **Symbol alias registry.** Maintain names that differ across interfaces or versions (for example `TapNumber` vs `TapNum`) as validated registry data with its own schema, not as hard-coded branches inside tools.
 - **Named unknowns.** In release records, name each `Unverified` record individually rather than rounding unknowns into a total.
@@ -83,7 +83,7 @@ A successful skill package has a minimum core and, once it claims validated stat
 | --- | --- |
 | Instruction file | Exactly the filename the host loads (`AGENTS.md`, `SKILL.md`, `skill.md`, ...). Contains the routing map, guardrails, evidence-first workflow, and validation language. |
 | `README.md` | What the package is, runtime requirements, quick start, contents, recommended assistant workflow, and explicit non-claims (what it does not do and what its validation does not prove). |
-| `references/` | Catalogs plus the shared source index. |
+| Catalogs | Searchable reference material in `references/` or an equivalent routed location; include a shared source index when records use shared `source_ids`. |
 | `examples/` and/or `scripts/` | Working artifacts with execution status per example. |
 | Retrieval tool | Searches catalogs and returns source-labeled records (see Phase 3). |
 | `LICENSE` | Covers bundled source excerpts and examples. |
@@ -101,11 +101,11 @@ A successful skill package has a minimum core and, once it claims validated stat
 | Release record | Five named sections: package versions, source check date, validation levels, known gaps, supported tasks. |
 | `CHANGELOG.md` | Repository-root changelog whose dates the git history supports. |
 
-Flat packages are acceptable (two of the reference implementations keep catalogs at the root); the requirement is that each artifact exists and is routed from the instruction file, not that a specific directory layout is used.
+Flat packages are acceptable (for example, `Godot_AI_Coder_Reference` keeps its core catalogs at the repository root); the requirement is that each artifact exists and is routed from the instruction file, not that a specific directory layout is used.
 
 ## Instruction file requirements
 
-The instruction file is the skill’s operating interface; most skill failures trace back to it. It must:
+The instruction file is the skill’s operating interface; weaknesses here can make an otherwise useful evidence base difficult to use. It must:
 
 1. **Use the exact host filename** and state the host and loading mechanism in the README. Do not assume a generic `SKILL.md` frontmatter format unless the host requires it.
 2. **Stay within a concrete size budget** (the OpenDSS release gate was 90 lines). Keep long catalogs and examples in bundled reference files; the instruction file routes to them.
@@ -152,11 +152,11 @@ Organize the source material so the assistant can retrieve exact information eff
 - Troubleshooting catalog: symptom, cause, diagnostic evidence, safe fix, affected versions.
 - Workflow guides: one per supported task, with ordered steps, property-ordering constraints, units, defaults, and caveats.
 - Change log: added, changed, deprecated, removed, and unverified items by release.
-- Record schemas: a machine-readable schema per catalog defining record shape, required fields, and enum values, plus a manifest schema.
+- Record schemas for validated releases: a machine-readable schema per catalog defining record shape, required fields, and enum values, plus a manifest schema.
 
 Keep source text or excerpts where legally and operationally appropriate; otherwise record concise paraphrases with precise citations/paths. Never flatten distinct namespaces into one ambiguous list.
 
-**Stop gate:** A reviewer can search for a named API and inspect the full signature, version, provenance, and a relevant example without reading the whole corpus. Every catalog validates against its schema.
+**Stop gate:** A reviewer can search for a named API and inspect the full signature, version, provenance, and a relevant example without reading the whole corpus. For validated releases, every catalog validates against its declared schema.
 
 ### Phase 3 — Implement retrieval and guardrails
 
@@ -295,7 +295,7 @@ description: [What the skill does, for which platform/version, and when to use i
 - Skill/reference release: [version]
 - Validation: [highest completed level and exact tested versions, with scope limits]
 
-If the user’s target version is outside this range or unknown, establish it before using version-sensitive APIs. Do not claim compatibility beyond the evidence recorded in `references/[manifest-file]`.
+If the user’s target version is outside this range or unknown, establish it before using version-sensitive APIs. Do not claim compatibility beyond the evidence recorded in `[manifest-file]`.
 
 ## Reference routing
 
@@ -442,12 +442,13 @@ source: [provenance]
 
 ## Release audit checklist
 
-Before publishing a skill or version update, verify:
+Before publishing a skill or version update, verify the applicable items below.
+
+**All releases:**
 
 - [ ] Skill metadata describes actual supported tasks and platform scope.
 - [ ] Tested versions are separated from intended but untested versions.
 - [ ] Source check date and release/version metadata are present.
-- [ ] The manifest pins the full dependency stack, not only the target platform.
 - [ ] Every used API and format rule has provenance and a version label.
 - [ ] Current official docs and relevant release notes were checked.
 - [ ] Namespaces, fields, methods, schemas, and UI labels remain distinct.
@@ -455,22 +456,26 @@ Before publishing a skill or version update, verify:
 - [ ] The instruction file uses the exact host filename and stays within its size budget.
 - [ ] A routing map distinguishes core (all-task) references from on-demand modules.
 - [ ] Non-negotiable guardrails and deprecated-to-replacement mappings are present.
-- [ ] Retrieval supports exact lookup, full-record inspection, stable source citations, and structured output.
+- [ ] Retrieval supports exact lookup, full-record inspection, stable source citations, and structured output when offered.
 - [ ] The retrieval integrity self-check was run and proven to fail on a corrupted scratch copy.
-- [ ] Every catalog has a schema, and the harness verifies each manifest/catalog schema pairing.
-- [ ] The validation harness is committed and re-runnable, with environment recorded per result.
-- [ ] Golden fixtures are revision-pinned; any golden change has a new revision and recorded reason.
-- [ ] Negative tests prove each guard fails loudly and names the failure.
-- [ ] Validation scope limits state what was not proven.
 - [ ] Search paths and references work from a clean install.
 - [ ] Core tasks and prior failure cases were replayed.
 - [ ] Validation claims match captured evidence.
+- [ ] Known gaps, unsupported cases, and migration notes are visible.
+- [ ] The README states explicit non-claims; CHANGELOG dates match the git history when a changelog is present.
+- [ ] The packaged skill completed an end-to-end task in its intended host.
+
+**Validated releases:**
+
+- [ ] The manifest pins the full dependency stack, not only the target platform.
+- [ ] Every catalog has a schema, and the harness verifies each manifest/catalog schema pairing.
+- [ ] The validation harness is committed and re-runnable, with environment recorded per result.
+- [ ] Golden fixtures are revision-pinned where output comparison is possible; any golden change has a new revision and recorded reason.
+- [ ] Negative tests prove each guard fails loudly and names the failure.
+- [ ] Validation scope limits state what was not proven.
 - [ ] Independent QA/QC and architect/owner acceptance are recorded, with findings and corrections verified by re-running harnesses.
 - [ ] Deferred items carry rationale and re-open criteria, and retrieval answers them truthfully.
-- [ ] Known gaps, unsupported cases, and migration notes are visible.
 - [ ] Each `Unverified` record is named individually in the release record.
-- [ ] The README states explicit non-claims; CHANGELOG dates match the git history.
-- [ ] The packaged skill completed an end-to-end task in its intended host.
 
 ## Reference implementations
 
@@ -480,4 +485,4 @@ Three working skills in this repository family demonstrate the framework at diff
 - **`milsoft_windmil_lua_coding_assist`** (Milsoft WindMil Lua) demonstrates the minimum core package: a zero-dependency retrieval tool returning `filename#JSON-path` citations, domain invariants captured as instruction rules (open-switch A/B pairing with reciprocal GUIDs, consumer-parent transformer relationships, zero-based export indexes vs one-based column labels), and honest evidence labels — an export proves file format, not a successful import, and unconfirmed imports are disclosed in the README.
 - **`OpenDSS_AltDSS_Coding_Assist`** (OpenDSS / AltDSS-Python) demonstrates the full validated-release path: a `manifest.json` pinning the entire stack (AltDSS-Python 0.2.4, DSS-Python 0.15.7, DSS C-API 0.14.5, OpenDSSDirect.py 0.9.4), a schema per catalog with the harness verifying every pairing, a committed validation harness (schema runner, example runner, fixture runner, readbacks, cross-interface comparison), revision-1 golden fixtures with tamper tests, a retrieval tool whose `--check` mode re-derives indexes and fails loudly, per-package coder/QA-QC handoffs and architect audits with owner acceptance decisions, explicit deferrals with re-open criteria, and a release record with the five named sections and one individually named `Unverified` record.
 
-A new skill should start from the minimum core package, then add the manifest, schemas, harness, fixtures, and independent review as it begins to claim validated status. Do not skip the instruction-file requirements at any maturity level: routing and guardrails are what prevent the most common failure mode, confident generation from unevidenced memory.
+A new skill should start from the minimum core package, then add the manifest, schemas, harness, fixtures, and independent review as it begins to claim validated status. Do not skip the instruction-file requirements at any maturity level: routing and guardrails help prevent confident generation from unevidenced memory.

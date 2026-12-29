@@ -9,9 +9,10 @@ A framework and copyable templates for building an evidence-based coding-assista
   - Evidence model with provenance labels and a shared source index.
   - Required package structure: minimum core (instruction file, README, references, examples, retrieval tool) and validated-release additions (manifest, schemas, validation harness, golden fixtures, workflow guides, review artifacts, release record, changelog).
   - Instruction-file requirements: exact host filename, size budget, reference routing map, non-negotiable guardrails, evidence-first workflow, and truthful validation language.
-  - An eight-phase development workflow with stop gates, from scope contract through independent review and maintenance.
+  - A nine-phase development workflow (Phases 0–8) with stop gates, from scope contract through independent review and maintenance.
   - Copyable templates: skill instruction file, `manifest.json`, API/example evidence records.
   - A release audit checklist.
+- [Independent DeepSeek audit handoff](docs/handoffs/DeepSeek_Independent_Audit_handoff.md) — a read-only assignment for a separate auditor session, with evidence paths, a coverage matrix, severity definitions, and a required report format.
 
 ## Reference implementations
 
