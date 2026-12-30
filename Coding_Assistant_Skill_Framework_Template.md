@@ -82,7 +82,7 @@ A successful skill package has a minimum core and, once it claims validated stat
 | Artifact | Requirement |
 | --- | --- |
 | Instruction file | Exactly the filename the host loads (`AGENTS.md`, `SKILL.md`, `skill.md`, ...). Contains the routing map, guardrails, evidence-first workflow, and validation language. |
-| `README.md` | What the package is, runtime requirements, quick start, contents, recommended assistant workflow, and explicit non-claims (what it does not do and what its validation does not prove). |
+| `README.md` | What the package is, the host and loading mechanism, runtime requirements, quick start, contents, recommended assistant workflow, review status, and explicit non-claims (what it does not do and what its validation does not prove). |
 | Catalogs | Searchable reference material in `references/` or an equivalent routed location; include a shared source index when records use shared `source_ids`. |
 | `examples/` and/or `scripts/` | Working artifacts with execution status per example. |
 | Retrieval tool | Searches catalogs and returns source-labeled records (see Phase 3). |
@@ -234,14 +234,18 @@ Requirements:
 
 - Keep one coder handoff and one QA/QC handoff per work package, plus audit records, under version control.
 - Record findings as required corrections or observations; remediate them and verify by re-running the harnesses, not by reading the diff.
-- Record owner acceptance with a decision identifier. Version numbers, status flags, and tags are applied at acceptance, not before.
+- Record owner acceptance with a decision identifier before applying validated status flags or tags.
 - Record out-of-scope items as explicit **deferrals** with rationale (including measured evidence where available) and the criteria that would re-open them. A retrieval query that lands on a deferred item must return a truthful “deferred” answer, not silence or a guessed record.
 
-**Stop gate:** Do not claim “released” or “validated” status without recorded independent review and owner acceptance. Name each `Unverified` record individually in the release record.
+If independent review is unavailable, a solo author may publish an **unreviewed release**, not a validated release. Label it `released-x.y.z-unreviewed` in any manifest and state in the README and instruction file that independent QA/QC and owner acceptance did not occur. List the validation actually performed and its limits; do not use “validated,” “accepted,” or equivalent assurance claims. If a release record is produced, its validation-levels section must state that independent review did not occur. Remove the unreviewed label only after Phase 6 review and acceptance.
+
+**Stop gate:** Do not claim “validated” or “accepted” status without recorded independent review and owner acceptance. A public release without that review must be labeled unreviewed. Name each `Unverified` record individually in the release record when one is produced.
 
 ### Phase 7 — Package and release
 
-Package the skill in the platform’s required structure. Verify metadata, references, scripts, dependencies, examples, and relative paths from a clean location. Keep a machine-readable release manifest (template below) containing:
+Package the skill in the platform’s required structure. Verify metadata, references, scripts, dependencies, examples, and relative paths from a clean location. Every release must state its full dependency stack and review status in the instruction file or README.
+
+For validated releases, keep a machine-readable release manifest (template below) containing:
 
 - Skill version and release date
 - Supported target versions and the full pinned dependency stack
@@ -252,11 +256,12 @@ Package the skill in the platform’s required structure. Verify metadata, refer
 - Known issues, unsupported behavior, deferrals, and migration notes
 - Reviewer or validation record where applicable
 
-Also produce:
+Validated releases must also produce:
 
 - A **release record** with five named sections: package versions, source check date, validation levels, known gaps, and supported tasks. Every supported task names a workflow guide plus an example id or fixture run that exercises it.
 - A repository-root **CHANGELOG.md** whose dates the git history supports.
-- A **README.md** stating explicit non-claims: what the package does not do (for example “it does not call an LLM or the target application”) and what its validation does not prove.
+
+Every release must include a **README.md** stating explicit non-claims: what the package does not do (for example “it does not call an LLM or the target application”) and what its validation does not prove.
 
 **Stop gate:** Install or load the packaged skill in its intended host and perform at least one end-to-end representative task.
 
@@ -269,7 +274,7 @@ Use platform release notes, deprecation notices, SDK changes, schema changes, an
 3. Update catalogs, retrieval indexes, examples, and compatibility rules.
 4. Re-run impacted retrieval, harness, and regression cases, including negative tests.
 5. Update version metadata and change log.
-6. Publish a new skill version with compatibility notes through the Phase 6 review path.
+6. Publish a new skill version with compatibility notes through the Phase 6 review path, or use the explicit unreviewed-release path when independent review is unavailable.
 
 Do not claim continuous monitoring unless an actual scheduled process exists. If updates are manual, state that source currency is checked as of the recorded date.
 
@@ -294,8 +299,9 @@ description: [What the skill does, for which platform/version, and when to use i
 - Source checked: [date]
 - Skill/reference release: [version]
 - Validation: [highest completed level and exact tested versions, with scope limits]
+- Review: [independent QA/QC and owner acceptance status, or “not performed”]
 
-If the user’s target version is outside this range or unknown, establish it before using version-sensitive APIs. Do not claim compatibility beyond the evidence recorded in `[manifest-file]`.
+If the user’s target version is outside this range or unknown, establish it before using version-sensitive APIs. Do not claim compatibility beyond the evidence recorded in `[manifest-file]`, or in the version and validation sections above when no manifest exists.
 
 ## Reference routing
 
@@ -361,8 +367,9 @@ For generated or edited work, summarize:
 
 ```json
 {
+  "$schema": "schemas/catalogs/manifest.schema.json",
   "name": "[lowercase-skill-name]",
-  "status": "[draft | in-review | released-x.y.z]",
+  "status": "[draft | in-review | released-x.y.z-unreviewed | released-x.y.z]",
   "schema_version": "[version]",
   "source_check_date": "[YYYY-MM-DD]",
   "support_targets": {
@@ -393,6 +400,8 @@ For generated or edited work, summarize:
   "unverified_records": ["[each Unverified record named individually]"]
 }
 ```
+
+Use `released-x.y.z` only after Phase 6 acceptance; use `released-x.y.z-unreviewed` for a solo release without independent review. Adjust the schema path and status values to the adopting host’s schema. The `deferred` and `unverified_records` arrays are framework-proposed machine-readable fields: OpenDSS demonstrates the underlying practices in prose and release records, but its manifest does not use these arrays. Validate these fields against the adopting host’s manifest schema before publishing.
 
 ## Copyable evidence record templates
 
@@ -449,6 +458,8 @@ Before publishing a skill or version update, verify the applicable items below.
 - [ ] Skill metadata describes actual supported tasks and platform scope.
 - [ ] Tested versions are separated from intended but untested versions.
 - [ ] Source check date and release/version metadata are present.
+- [ ] `LICENSE` is present and covers bundled source excerpts and examples.
+- [ ] The instruction file or README records the full dependency stack and whether independent review occurred.
 - [ ] Every used API and format rule has provenance and a version label.
 - [ ] Current official docs and relevant release notes were checked.
 - [ ] Namespaces, fields, methods, schemas, and UI labels remain distinct.
@@ -461,8 +472,9 @@ Before publishing a skill or version update, verify the applicable items below.
 - [ ] Search paths and references work from a clean install.
 - [ ] Core tasks and prior failure cases were replayed.
 - [ ] Validation claims match captured evidence.
+- [ ] Any public release without independent review is labeled unreviewed and makes no validated or accepted claim.
 - [ ] Known gaps, unsupported cases, and migration notes are visible.
-- [ ] The README states explicit non-claims; CHANGELOG dates match the git history when a changelog is present.
+- [ ] The README states the host and loading mechanism and explicit non-claims.
 - [ ] The packaged skill completed an end-to-end task in its intended host.
 
 **Validated releases:**
@@ -474,6 +486,7 @@ Before publishing a skill or version update, verify the applicable items below.
 - [ ] Negative tests prove each guard fails loudly and names the failure.
 - [ ] Validation scope limits state what was not proven.
 - [ ] Independent QA/QC and architect/owner acceptance are recorded, with findings and corrections verified by re-running harnesses.
+- [ ] The release record contains the five named sections; repository-root `CHANGELOG.md` exists and its dates match the git history.
 - [ ] Deferred items carry rationale and re-open criteria, and retrieval answers them truthfully.
 - [ ] Each `Unverified` record is named individually in the release record.
 
@@ -481,7 +494,7 @@ Before publishing a skill or version update, verify the applicable items below.
 
 Three working skills in this repository family demonstrate the framework at different maturity levels. Use them as concrete patterns, not as substitutes for the phases above.
 
-- **`Godot_AI_Coder_Reference`** (Godot 4.7 / GDScript 2.0) demonstrates the instruction-file requirements: a file index and routing map separating core context (load on all tasks) from on-demand subsystem modules, a numbered list of non-negotiable version-specific rules, an anti-hallucination cross-reference mapping deprecated 3.x/4.0 APIs to exact 4.7 replacements, golden reference scripts, and a headless CLI validation workflow.
+- **`Godot_AI_Coder_Reference`** (Godot 4.7 / GDScript 2.0) demonstrates several instruction-file requirements: a file index and routing map separating core context (load on all tasks) from on-demand subsystem modules, a numbered list of non-negotiable version-specific rules, an anti-hallucination cross-reference mapping deprecated 3.x/4.0 APIs to exact 4.7 replacements, golden reference scripts, and a headless CLI validation workflow.
 - **`milsoft_windmil_lua_coding_assist`** (Milsoft WindMil Lua) demonstrates the minimum core package: a zero-dependency retrieval tool returning `filename#JSON-path` citations, domain invariants captured as instruction rules (open-switch A/B pairing with reciprocal GUIDs, consumer-parent transformer relationships, zero-based export indexes vs one-based column labels), and honest evidence labels — an export proves file format, not a successful import, and unconfirmed imports are disclosed in the README.
 - **`OpenDSS_AltDSS_Coding_Assist`** (OpenDSS / AltDSS-Python) demonstrates the full validated-release path: a `manifest.json` pinning the entire stack (AltDSS-Python 0.2.4, DSS-Python 0.15.7, DSS C-API 0.14.5, OpenDSSDirect.py 0.9.4), a schema per catalog with the harness verifying every pairing, a committed validation harness (schema runner, example runner, fixture runner, readbacks, cross-interface comparison), revision-1 golden fixtures with tamper tests, a retrieval tool whose `--check` mode re-derives indexes and fails loudly, per-package coder/QA-QC handoffs and architect audits with owner acceptance decisions, explicit deferrals with re-open criteria, and a release record with the five named sections and one individually named `Unverified` record.
 
