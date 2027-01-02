@@ -92,7 +92,7 @@ A successful skill package has a minimum core and, once it claims validated stat
 
 | Artifact | Requirement |
 | --- | --- |
-| `manifest.json` | Machine-readable release metadata pinning the full dependency stack (template below). |
+| `manifest.json` | Machine-readable release metadata pinning the full dependency stack (template below). Required for validated releases; optional for an unreviewed release. |
 | `schemas/` | One machine-readable schema per catalog, plus a manifest schema; the harness verifies every declared catalog has a schema pairing. |
 | `tools/` validation harness | Committed, re-runnable commands for schema validation, example execution, fixture comparison, and readbacks. |
 | Golden fixtures | Pinned fixture inputs and golden outputs at a recorded revision, where output comparison is possible. |
@@ -237,13 +237,13 @@ Requirements:
 - Record owner acceptance with a decision identifier before applying validated status flags or tags.
 - Record out-of-scope items as explicit **deferrals** with rationale (including measured evidence where available) and the criteria that would re-open them. A retrieval query that lands on a deferred item must return a truthful “deferred” answer, not silence or a guessed record.
 
-If independent review is unavailable, a solo author may publish an **unreviewed release**, not a validated release. Label it `released-x.y.z-unreviewed` in any manifest and state in the README and instruction file that independent QA/QC and owner acceptance did not occur. List the validation actually performed and its limits; do not use “validated,” “accepted,” or equivalent assurance claims. If a release record is produced, its validation-levels section must state that independent review did not occur. Remove the unreviewed label only after Phase 6 review and acceptance.
+If independent review is unavailable, a solo author may publish an **unreviewed release**, not a validated release. If a manifest is used, label it `released-x.y.z-unreviewed`. State in both the README and instruction file that independent QA/QC and owner acceptance did not occur. List the validation actually performed and its limits; do not use “validated,” “accepted,” or equivalent assurance claims. If a release record is produced, its validation-levels section must state that independent review did not occur. Remove the unreviewed label only after Phase 6 review and acceptance.
 
 **Stop gate:** Do not claim “validated” or “accepted” status without recorded independent review and owner acceptance. A public release without that review must be labeled unreviewed. Name each `Unverified` record individually in the release record when one is produced.
 
 ### Phase 7 — Package and release
 
-Package the skill in the platform’s required structure. Verify metadata, references, scripts, dependencies, examples, and relative paths from a clean location. Every release must state its full dependency stack and review status in the instruction file or README.
+Package the skill in the platform’s required structure. Verify metadata, references, scripts, dependencies, examples, and relative paths from a clean location. Every release must state its full dependency stack in the instruction file or README, and must state its review status in both the instruction file and README.
 
 For validated releases, keep a machine-readable release manifest (template below) containing:
 
@@ -255,6 +255,8 @@ For validated releases, keep a machine-readable release manifest (template below
 - Schema pairings and harness commands
 - Known issues, unsupported behavior, deferrals, and migration notes
 - Reviewer or validation record where applicable
+
+An unreviewed release may optionally use the same manifest with `released-x.y.z-unreviewed` status; the manifest is required only for validated releases.
 
 Validated releases must also produce:
 
@@ -401,7 +403,7 @@ For generated or edited work, summarize:
 }
 ```
 
-Use `released-x.y.z` only after Phase 6 acceptance; use `released-x.y.z-unreviewed` for a solo release without independent review. Adjust the schema path and status values to the adopting host’s schema. The `deferred` and `unverified_records` arrays are framework-proposed machine-readable fields: OpenDSS demonstrates the underlying practices in prose and release records, but its manifest does not use these arrays. Validate these fields against the adopting host’s manifest schema before publishing.
+Use `released-x.y.z` only after Phase 6 acceptance. An unreviewed release may optionally use this manifest with `released-x.y.z-unreviewed` status. Adjust the schema path and status values to the adopting host’s schema. The `deferred` and `unverified_records` arrays are framework-proposed machine-readable fields: OpenDSS demonstrates the underlying practices in prose and release records, but its manifest does not use these arrays. Validate these fields against the adopting host’s manifest schema before publishing.
 
 ## Copyable evidence record templates
 
@@ -459,7 +461,8 @@ Before publishing a skill or version update, verify the applicable items below.
 - [ ] Tested versions are separated from intended but untested versions.
 - [ ] Source check date and release/version metadata are present.
 - [ ] `LICENSE` is present and covers bundled source excerpts and examples.
-- [ ] The instruction file or README records the full dependency stack and whether independent review occurred.
+- [ ] The instruction file or README records the full dependency stack.
+- [ ] Both the instruction file and README record whether independent review occurred.
 - [ ] Every used API and format rule has provenance and a version label.
 - [ ] Current official docs and relevant release notes were checked.
 - [ ] Namespaces, fields, methods, schemas, and UI labels remain distinct.
